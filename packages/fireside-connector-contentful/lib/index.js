@@ -73,6 +73,8 @@ var connector = {
             }
         });
     }); },
+    // empty until the extension sdk has connected
+    getContext: function () { return (sdk ? { locale: sdk.field.locale } : {}); },
 };
 (0, contentful_ui_extensions_sdk_1.init)(function (_sdk) { return __awaiter(void 0, void 0, void 0, function () {
     var value, compressedBuffer, decompressedBuffer;

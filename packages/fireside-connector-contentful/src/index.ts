@@ -36,6 +36,8 @@ const connector: Connector = {
       console.log("error sdk.field.setValue: ", e);
     }
   },
+  // empty until the extension sdk has connected
+  getContext: () => (sdk ? { locale: sdk.field.locale } : {}),
 };
 
 initContentfulExtension(async (_sdk: any) => {

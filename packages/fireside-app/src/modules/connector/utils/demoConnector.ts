@@ -4,6 +4,13 @@ import { init as initContentfulExtension } from "contentful-ui-extensions-sdk";
 let globalCb: null | Function = null;
 let sdk: null | any = null;
 
+/**
+ * lets plugins that depend on the locale be tried out: ?locale=de-CH. Read
+ * once, the query is gone as soon as the route changes
+ */
+const demoLocale =
+  new URLSearchParams(window.location.search).get("locale") || "de-DE";
+
 const connector: t.Connector = {
   name: "demoConnector",
   onChange: (cb) => {
@@ -13,6 +20,7 @@ const connector: t.Connector = {
     setTimeout(() => globalCb && globalCb(story), 100);
     console.log(story);
   },
+  getContext: () => ({ locale: demoLocale }),
 };
 
 initContentfulExtension((_sdk) => {

@@ -3,11 +3,15 @@ import { add } from "modules/components/actions";
 import * as selection from "modules/selection/actions";
 import * as search from "modules/search/actions";
 import store from "store";
+import { runComponentInsertCallbacks } from "./runInsertCallbacks";
 import { v4 as uuidv4 } from "uuid";
 
-export default function addComponentToComponentList(component: string) {
+export default async function addComponentToComponentList(component: string) {
   let parsedComponent: Component = JSON.parse(component);
   parsedComponent.id = uuidv4();
+  // plugins may wait for the user here, so the grid-area is only made unique
+  // afterwards, against the components that exist by then
+  parsedComponent = await runComponentInsertCallbacks(parsedComponent);
   const state = store.getState().components.byId;
   parsedComponent = updateGridAreaIfDuplicate(state, parsedComponent);
   store.dispatch(add(parsedComponent));

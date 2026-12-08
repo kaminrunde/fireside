@@ -1,5 +1,6 @@
 import * as React from "react";
 import { usePluginState } from "modules/plugins";
+import getPluginContext from "features/getPluginContext";
 import { SettingsPageAPI } from "@kaminrunde/fireside-utils";
 
 type Props = {
@@ -16,6 +17,7 @@ export default function Component(props: Props) {
     state: state,
     setState: setState,
     story: pluginState.story,
+    context: getPluginContext(),
   };
 
   React.useEffect(() => {

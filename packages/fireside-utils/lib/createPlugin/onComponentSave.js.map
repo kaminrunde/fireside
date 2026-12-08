@@ -1,0 +1,1 @@
+{"version":3,"file":"onComponentSave.js","sourceRoot":"","sources":["../../src/createPlugin/onComponentSave.ts"],"names":[],"mappings":";;AAaA,kCAWC;AAXD,SAAwB,eAAe,CACrC,MAA8B,EAC9B,OAAgB;IAEhB,OAAO;QACL;YACE,IAAI,EAAE,mBAAmB;YACzB,IAAI,EAAE,EAAE,GAAG,EAAE,OAAO,CAAC,GAAG,EAAE;YAC1B,OAAO,EAAE,MAAM;SAChB;KACF,CAAC;AACJ,CAAC"}

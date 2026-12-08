@@ -21,6 +21,9 @@ export default function AlertBox() {
         </div>
         <h3>{alertBox.modal.title}</h3>
         {alertBox.modal.description && <p>{alertBox.modal.description}</p>}
+        {alertBox.modal.content && (
+          <div className="content">{alertBox.modal.content}</div>
+        )}
         <Options single={options.length === 1}>
           {options.map((opt) => (
             <button key={opt} onClick={() => alertBox.close(opt)}>
@@ -92,6 +95,15 @@ const Wrapper = styled.div`
       font-size: 13px;
       line-height: 20px;
       color: ${theme.color.textMuted};
+    }
+
+    /* plugin supplied content, may be a long list */
+    > .content {
+      margin: 12px 0 0;
+      max-height: calc(100vh - 320px);
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 20px;
     }
   }
 `;

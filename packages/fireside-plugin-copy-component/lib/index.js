@@ -41,8 +41,6 @@ var fireside_utils_1 = require("@kaminrunde/fireside-utils");
 var utils_1 = require("./utils");
 var COMPONENT_KEY = "copy-storybook-component";
 var TIMESTAMP_KEY = "copy-storybook-component-timestamp";
-/** timestamp of the copy that was pasted last */
-var PASTED_KEY = "copy-storybook-component-pasted";
 exports.default = (0, fireside_utils_1.createPlugin)(function (ctx) {
     ctx.extendComponentButtonList({
         onClickFn: function (c) { return function () {
@@ -61,6 +59,8 @@ exports.default = (0, fireside_utils_1.createPlugin)(function (ctx) {
         btnPlacement: "component",
         btnRenderCondition: true,
     });
+    /** true while an insert waits for other plugins, see pasteComponent */
+    var pasting = false;
     /**
      * resolves to true when a component was inserted, so the paste shortcut of
      * the app knows whether to switch to the component list. Async because
@@ -82,29 +82,22 @@ exports.default = (0, fireside_utils_1.createPlugin)(function (ctx) {
                         });
                         return [2 /*return*/, false];
                     }
-                    // every copy can be inserted once, a second paste would only add a
-                    // duplicate by accident
-                    if (localStorage.getItem(PASTED_KEY) === timestamp) {
-                        ctx.actions.triggerSnackbarEvent({
-                            type: "warning",
-                            title: "Component already pasted",
-                            content: "Copy the component again to insert it once more",
-                        });
+                    // a copy can be pasted as often as needed, also into other stories (the
+                    // same component for several countries). Only a paste that is still
+                    // running blocks the next one: another plugin may be asking the user
+                    // about the component, a second cmd+v would insert it twice
+                    if (pasting)
                         return [2 /*return*/, false];
-                    }
-                    // claimed before waiting, so a second paste while a plugin still asks
-                    // the user does not insert the component twice
-                    localStorage.setItem(PASTED_KEY, timestamp);
+                    pasting = true;
                     _a.label = 1;
                 case 1:
-                    _a.trys.push([1, 3, , 4]);
+                    _a.trys.push([1, 3, 4, 5]);
                     return [4 /*yield*/, ctx.actions.addComponentToComponentList(component)];
                 case 2:
                     _a.sent();
-                    return [3 /*break*/, 4];
+                    return [3 /*break*/, 5];
                 case 3:
                     e_1 = _a.sent();
-                    localStorage.removeItem(PASTED_KEY);
                     ctx.actions.triggerSnackbarEvent({
                         type: "error",
                         title: "Cannot paste component",
@@ -112,6 +105,12 @@ exports.default = (0, fireside_utils_1.createPlugin)(function (ctx) {
                     });
                     return [2 /*return*/, false];
                 case 4:
+                    pasting = false;
+                    return [7 /*endfinally*/];
+                case 5:
+                    // a copy that is in use does not expire in the middle of a round
+                    // through several stories
+                    localStorage.setItem(TIMESTAMP_KEY, new Date().toISOString());
                     ctx.actions.triggerSnackbarEvent({
                         type: "info",
                         title: "Component pasted",

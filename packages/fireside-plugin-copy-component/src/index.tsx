@@ -4,8 +4,6 @@ import { isOlderThanXMins } from "./utils";
 
 const COMPONENT_KEY = "copy-storybook-component";
 const TIMESTAMP_KEY = "copy-storybook-component-timestamp";
-/** timestamp of the copy that was pasted last */
-const PASTED_KEY = "copy-storybook-component-pasted";
 
 export default createPlugin((ctx) => {
   ctx.extendComponentButtonList({
@@ -26,6 +24,9 @@ export default createPlugin((ctx) => {
     btnRenderCondition: true,
   });
 
+  /** true while an insert waits for other plugins, see pasteComponent */
+  let pasting = false;
+
   /**
    * resolves to true when a component was inserted, so the paste shortcut of
    * the app knows whether to switch to the component list. Async because
@@ -45,31 +46,27 @@ export default createPlugin((ctx) => {
       return false;
     }
 
-    // every copy can be inserted once, a second paste would only add a
-    // duplicate by accident
-    if (localStorage.getItem(PASTED_KEY) === timestamp) {
-      ctx.actions.triggerSnackbarEvent({
-        type: "warning",
-        title: "Component already pasted",
-        content: "Copy the component again to insert it once more",
-      });
-      return false;
-    }
-
-    // claimed before waiting, so a second paste while a plugin still asks
-    // the user does not insert the component twice
-    localStorage.setItem(PASTED_KEY, timestamp);
+    // a copy can be pasted as often as needed, also into other stories (the
+    // same component for several countries). Only a paste that is still
+    // running blocks the next one: another plugin may be asking the user
+    // about the component, a second cmd+v would insert it twice
+    if (pasting) return false;
+    pasting = true;
     try {
       await ctx.actions.addComponentToComponentList(component);
     } catch (e) {
-      localStorage.removeItem(PASTED_KEY);
       ctx.actions.triggerSnackbarEvent({
         type: "error",
         title: "Cannot paste component",
         content: "The component could not be inserted",
       });
       return false;
+    } finally {
+      pasting = false;
     }
+    // a copy that is in use does not expire in the middle of a round
+    // through several stories
+    localStorage.setItem(TIMESTAMP_KEY, new Date().toISOString());
     ctx.actions.triggerSnackbarEvent({
       type: "info",
       title: "Component pasted",

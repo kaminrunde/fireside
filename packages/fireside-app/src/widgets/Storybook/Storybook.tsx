@@ -6,6 +6,7 @@ import config from "config";
 import useShortcut from "hooks/useShortcut";
 import * as shortcuts from "shortcuts";
 import theme from "theme";
+import saveLoadedComponent from "features/saveLoadedComponent";
 
 export default function Storybook() {
   const ref = React.useRef<null | HTMLIFrameElement>(null);
@@ -93,9 +94,7 @@ export default function Storybook() {
   const [confirmClose, setConfirmClose] = React.useState(false);
 
   const save = () => {
-    loadingComponent.data
-      ? loadingComponent.update(loadingComponent.data.id, component)
-      : loadingComponent.add(component);
+    saveLoadedComponent(component);
   };
 
   /**

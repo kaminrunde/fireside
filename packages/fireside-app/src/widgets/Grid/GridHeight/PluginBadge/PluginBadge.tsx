@@ -1,6 +1,7 @@
 import * as React from "react";
 import styled from "styled-components";
 import { usePluginState } from "modules/plugins";
+import getPluginContext from "features/getPluginContext";
 import { PluginGridRowAPI } from "@kaminrunde/fireside-utils";
 
 type Props = {
@@ -24,6 +25,7 @@ export default React.memo(function PluginBadge(props: Props) {
     mediaSize: props.mediaSize,
     row: props.row,
     story: state.story,
+    context: getPluginContext(),
   };
 
   const isActive = props.badge.isActive(api);

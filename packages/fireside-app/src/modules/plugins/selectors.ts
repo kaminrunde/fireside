@@ -58,6 +58,30 @@ export const getStoryCallbacksEvents = createSelector(
   }
 );
 
+export const getComponentInsertEvents = createSelector(
+  (state: State) => state.data,
+  (plugins) => {
+    const result = plugins.filter((p) => p.type === "ON_COMPONENT_INSERT");
+    return result as pluginEvents.OnComponentInsertEvent[];
+  }
+);
+
+export const getComponentSaveEvents = createSelector(
+  (state: State) => state.data,
+  (plugins) => {
+    const result = plugins.filter((p) => p.type === "ON_COMPONENT_SAVE");
+    return result as pluginEvents.OnComponentSaveEvent[];
+  }
+);
+
+export const getStoryInsertEvents = createSelector(
+  (state: State) => state.data,
+  (plugins) => {
+    const result = plugins.filter((p) => p.type === "ON_STORY_INSERT");
+    return result as pluginEvents.OnStoryInsertEvent[];
+  }
+);
+
 export const getGridRowSettingComponents = createSelector(
   (state: State) => state.data,
   (plugins) => {

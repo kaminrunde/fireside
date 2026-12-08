@@ -7,6 +7,9 @@ import createStaticComponent, {
 } from "./createStaticComponent";
 import createPage, { CreatePage } from "./createPage";
 import onStoryUpdate, { OnStoryUpdate } from "./onStoryUpdate";
+import onComponentInsert, { OnComponentInsert } from "./onComponentInsert";
+import onComponentSave, { OnComponentSave } from "./onComponentSave";
+import onStoryInsert, { OnStoryInsert } from "./onStoryInsert";
 import extendComponentButtonList, {
   ExtendComponentButtonList,
 } from "./extendComponentButtonList";
@@ -19,6 +22,9 @@ type PluginContext<State, Options> = {
   createPage: (config: CreatePage<State>) => void;
   createStaticComponent: (config: CreateStaticComponent<State>) => void;
   onStoryUpdate: (cb: OnStoryUpdate<State>) => void;
+  onComponentInsert: (cb: OnComponentInsert<State>) => void;
+  onComponentSave: (cb: OnComponentSave<State>) => void;
+  onStoryInsert: (cb: OnStoryInsert<State>) => void;
   options: Options;
   actions: t.PluginActions;
 };
@@ -50,6 +56,15 @@ export default function createPlugin<State, Options extends t.PluginOptions>(
       },
       onStoryUpdate: (config) => {
         events.push(...onStoryUpdate(config, options));
+      },
+      onComponentInsert: (config) => {
+        events.push(...onComponentInsert(config, options));
+      },
+      onComponentSave: (config) => {
+        events.push(...onComponentSave(config, options));
+      },
+      onStoryInsert: (config) => {
+        events.push(...onStoryInsert(config, options));
       },
       options,
       actions,

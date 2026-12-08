@@ -1,0 +1,1 @@
+{"version":3,"file":"onComponentInsert.js","sourceRoot":"","sources":["../../src/createPlugin/onComponentInsert.ts"],"names":[],"mappings":";;AAaA,oCAWC;AAXD,SAAwB,iBAAiB,CAGvC,MAAgC,EAAE,OAAgB;IAClD,OAAO;QACL;YACE,IAAI,EAAE,qBAAqB;YAC3B,IAAI,EAAE,EAAE,GAAG,EAAE,OAAO,CAAC,GAAG,EAAE;YAC1B,OAAO,EAAE,MAAM;SAChB;KACF,CAAC;AACJ,CAAC"}

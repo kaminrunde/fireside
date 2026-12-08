@@ -8,6 +8,7 @@ import {
   alert,
   triggerSnackbarEvent,
   updateStory,
+  insertStory,
 } from "./exportedPluginActions";
 
 let clearAlertBoxCb: ((s: string) => void)[] = [];
@@ -35,6 +36,7 @@ addRule({
       addComponentToComponentList: addComponentToComponentList,
       triggerSnackbarEvent: triggerSnackbarEvent,
       updateStory: updateStory,
+      insertStory: insertStory,
     };
 
     for (let plugin of config.plugins) {

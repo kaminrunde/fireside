@@ -1,5 +1,6 @@
 import * as React from "react";
 import { usePluginState } from "modules/plugins";
+import getPluginContext from "features/getPluginContext";
 import { StaticComponentAPI } from "@kaminrunde/fireside-utils";
 
 type Props = {
@@ -19,6 +20,7 @@ export default React.memo(function Component(props: Props) {
       state.set(data);
     },
     story: state.story,
+    context: getPluginContext(),
   };
 
   const isActive = props.component.isActive;

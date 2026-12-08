@@ -7,6 +7,9 @@ var extendSettingsPage_1 = require("./extendSettingsPage");
 var createStaticComponent_1 = require("./createStaticComponent");
 var createPage_1 = require("./createPage");
 var onStoryUpdate_1 = require("./onStoryUpdate");
+var onComponentInsert_1 = require("./onComponentInsert");
+var onComponentSave_1 = require("./onComponentSave");
+var onStoryInsert_1 = require("./onStoryInsert");
 var extendComponentButtonList_1 = require("./extendComponentButtonList");
 function createPlugin(cb) {
     return function (options, actions) {
@@ -32,6 +35,15 @@ function createPlugin(cb) {
             },
             onStoryUpdate: function (config) {
                 events.push.apply(events, (0, onStoryUpdate_1.default)(config, options));
+            },
+            onComponentInsert: function (config) {
+                events.push.apply(events, (0, onComponentInsert_1.default)(config, options));
+            },
+            onComponentSave: function (config) {
+                events.push.apply(events, (0, onComponentSave_1.default)(config, options));
+            },
+            onStoryInsert: function (config) {
+                events.push.apply(events, (0, onStoryInsert_1.default)(config, options));
             },
             options: options,
             actions: actions,

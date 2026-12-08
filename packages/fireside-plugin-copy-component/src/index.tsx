@@ -27,10 +27,11 @@ export default createPlugin((ctx) => {
   });
 
   /**
-   * returns true when a component was inserted, so the paste shortcut of the
-   * app knows whether to switch to the component list
+   * resolves to true when a component was inserted, so the paste shortcut of
+   * the app knows whether to switch to the component list. Async because
+   * other plugins may ask the user about the component before it lands
    */
-  const pasteComponent = (): boolean => {
+  const pasteComponent = async (): Promise<boolean> => {
     const component = localStorage.getItem(COMPONENT_KEY);
     const timestamp = localStorage.getItem(TIMESTAMP_KEY);
 
@@ -55,8 +56,20 @@ export default createPlugin((ctx) => {
       return false;
     }
 
-    ctx.actions.addComponentToComponentList(component);
+    // claimed before waiting, so a second paste while a plugin still asks
+    // the user does not insert the component twice
     localStorage.setItem(PASTED_KEY, timestamp);
+    try {
+      await ctx.actions.addComponentToComponentList(component);
+    } catch (e) {
+      localStorage.removeItem(PASTED_KEY);
+      ctx.actions.triggerSnackbarEvent({
+        type: "error",
+        title: "Cannot paste component",
+        content: "The component could not be inserted",
+      });
+      return false;
+    }
     ctx.actions.triggerSnackbarEvent({
       type: "info",
       title: "Component pasted",
@@ -100,7 +113,8 @@ export default createPlugin((ctx) => {
               const story = JSON.parse(
                 localStorage.getItem("copy-storybook-story")
               );
-              ctx.actions.updateStory(story);
+              // other plugins may still ask the user about the story
+              await ctx.actions.insertStory(story);
 
               ctx.actions.triggerSnackbarEvent({
                 type: "info",

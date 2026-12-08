@@ -1,9 +1,26 @@
 import * as et from "./createPlugin/event-types";
 
+/**
+ * What a connector knows about the place the story is edited in. Plugins
+ * read it as `api.context`, so they can depend on e.g. the locale without
+ * knowing which cms the editor runs in. Every key is optional: a connector
+ * only reports what its cms can tell
+ */
+export type ConnectorContext = {
+  /** locale of the content that is edited, as the cms names it (e.g. "de-CH") */
+  locale?: string;
+  [key: string]: any;
+};
+
 export type Connector = {
   name: string;
   onChange: (cb: (story?: RawStory) => void) => void;
   setStory: (story: RawStory) => void;
+  /**
+   * reports the editing context. Is called every time a plugin api is
+   * built, so it may start out empty and fill once the cms has connected
+   */
+  getContext?: () => ConnectorContext;
 };
 
 export type PluginOptions = {
@@ -14,21 +31,44 @@ export type PluginActions = {
   alert: (ctx: {
     title: string;
     description?: string;
+    /**
+     * anything react can render, shown between description and buttons.
+     * Use it for lists or inputs that do not fit into a plain description.
+     * The area scrolls when it gets too tall
+     */
+    content?: any;
     options?: string[];
   }) => Promise<string | null>;
-  addComponentToComponentList: (component) => void;
+  /**
+   * inserts a (stringified) component into the component list. Plugins that
+   * registered `onComponentInsert` see the component first, the returned
+   * promise resolves once the component was added
+   */
+  addComponentToComponentList: (component) => void | Promise<void>;
   triggerSnackbarEvent: (message: {
     type: "info" | "warning" | "error";
     title: string;
     content: string;
   }) => void;
+  /** overwrites the current story. Does not trigger `onStoryInsert` */
   updateStory: (story: RawStory) => void;
+  /**
+   * replaces the current story with one that comes from somewhere else
+   * (clipboard, import). Same as `updateStory`, but plugins that registered
+   * `onStoryInsert` see the story first and may change it
+   */
+  insertStory: (story: RawStory) => Promise<void>;
 };
 
 export interface PluginAPI<State> {
   state: State;
   setState: (state: State) => void;
   story: RawStory;
+  /**
+   * what the connector knows about where the story is edited (e.g.
+   * `context.locale`). Empty when the connector reports nothing
+   */
+  context: ConnectorContext;
 }
 
 export interface PluginComponentAPI<State> extends PluginAPI<State> {
@@ -55,6 +95,26 @@ export interface OnStoryUpdateAPI<State> extends PluginAPI<State> {
   prevStory: RawStory | null;
 }
 
+export interface OnComponentInsertAPI<State> extends PluginAPI<State> {
+  /** the component that is about to be inserted */
+  component: Component;
+}
+
+export interface OnComponentSaveAPI<State> extends PluginAPI<State> {
+  /** the component as storybook reports it, about to be saved */
+  component: Component;
+  /** the component as it was before the edit. `null` for a new component */
+  prevComponent: Component | null;
+}
+
+export interface OnStoryInsertAPI<State> extends PluginAPI<State> {
+  /**
+   * the story that is about to replace the current one. `story` still holds
+   * the current story
+   */
+  insertedStory: RawStory;
+}
+
 export type PluginEvent =
   | et.InitialStateEvent
   | et.ComponentBadgeEvent
@@ -68,6 +128,9 @@ export type PluginEvent =
   | et.CreatePagePageEvent
   | et.CreateStaticComponentEvent
   | et.OnStoryUpdateEvent
+  | et.OnComponentInsertEvent
+  | et.OnComponentSaveEvent
+  | et.OnStoryInsertEvent
   | et.ExtendComponentButtonListEvent;
 
 export type Config = {

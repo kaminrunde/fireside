@@ -21,7 +21,8 @@ export default function Shortcuts() {
    * cmd+v maps to whatever global plugin action asks for the paste icon. The
    * plugin shows the snackbar itself and tells us whether something was
    * inserted; only then we switch to the list, a failed paste leaves the user
-   * where they are
+   * where they are. The answer may be a promise: an insert can wait for
+   * other plugins that ask the user first
    */
   const pasteAction = React.useMemo(
     () =>
@@ -32,10 +33,12 @@ export default function Shortcuts() {
     [pluginButtons.data]
   );
 
-  const paste = () => {
+  const paste = async () => {
     if (!pasteAction) return;
-    const inserted = pasteAction.payload.onClickFn();
-    if (inserted === true && location.pathname !== "/") {
+    const inserted = await pasteAction.payload.onClickFn();
+    // read anew: the route may have changed while the insert was waiting
+    const current = store.getState().router.location || location;
+    if (inserted === true && current.pathname !== "/") {
       store.dispatch(push("/"));
     }
   };

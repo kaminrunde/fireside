@@ -10,6 +10,7 @@ import * as components from "modules/components";
 import { useLocation } from "react-router-dom";
 import config from "config";
 import theme from "theme";
+import saveLoadedComponent from "features/saveLoadedComponent";
 
 export default function Header() {
   const sidebar = useSidebar();
@@ -46,11 +47,13 @@ export default function Header() {
     return () => window.removeEventListener("message", listener);
   }, [loading.data]);
 
-  const saveAndOpenFullscreen = () => {
-    loading.data
-      ? loading.update(loading.data.id, component)
-      : loading.add(component);
-    openFullScreen();
+  const saveAndOpenFullscreen = async () => {
+    setModalVisible(false);
+    // has to happen within the click, browsers refuse it after an await
+    toggleFullscreen(document.body);
+    // plugins may ask the user before the component is saved
+    await saveLoadedComponent(component);
+    loading.unload();
   };
 
   const openFullScreen = () => {

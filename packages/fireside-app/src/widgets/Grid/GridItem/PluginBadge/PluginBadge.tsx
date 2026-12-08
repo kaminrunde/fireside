@@ -1,6 +1,7 @@
 import * as React from "react";
 import styled from "styled-components";
 import { usePluginState } from "modules/plugins";
+import getPluginContext from "features/getPluginContext";
 import { PluginComponentAPI } from "@kaminrunde/fireside-utils";
 import { useComponent } from "modules/components";
 
@@ -26,6 +27,7 @@ export default React.memo(function PluginBadge(props: Props) {
     component: component.data,
     mediaSize: props.mediaSize,
     story: state.story,
+    context: getPluginContext(),
   };
 
   if (!component.data) return null;

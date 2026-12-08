@@ -62,40 +62,65 @@ exports.default = (0, fireside_utils_1.createPlugin)(function (ctx) {
         btnRenderCondition: true,
     });
     /**
-     * returns true when a component was inserted, so the paste shortcut of the
-     * app knows whether to switch to the component list
+     * resolves to true when a component was inserted, so the paste shortcut of
+     * the app knows whether to switch to the component list. Async because
+     * other plugins may ask the user about the component before it lands
      */
-    var pasteComponent = function () {
-        var component = localStorage.getItem(COMPONENT_KEY);
-        var timestamp = localStorage.getItem(TIMESTAMP_KEY);
-        // using localStorage, mimic a clipboard by letting the copy expire
-        if (!component || !timestamp || (0, utils_1.isOlderThanXMins)(timestamp)) {
-            ctx.actions.triggerSnackbarEvent({
-                type: "warning",
-                title: "Cannot paste component",
-                content: "Please copy a component first",
-            });
-            return false;
-        }
-        // every copy can be inserted once, a second paste would only add a
-        // duplicate by accident
-        if (localStorage.getItem(PASTED_KEY) === timestamp) {
-            ctx.actions.triggerSnackbarEvent({
-                type: "warning",
-                title: "Component already pasted",
-                content: "Copy the component again to insert it once more",
-            });
-            return false;
-        }
-        ctx.actions.addComponentToComponentList(component);
-        localStorage.setItem(PASTED_KEY, timestamp);
-        ctx.actions.triggerSnackbarEvent({
-            type: "info",
-            title: "Component pasted",
-            content: "The component was added to the component list",
+    var pasteComponent = function () { return __awaiter(void 0, void 0, void 0, function () {
+        var component, timestamp, e_1;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    component = localStorage.getItem(COMPONENT_KEY);
+                    timestamp = localStorage.getItem(TIMESTAMP_KEY);
+                    // using localStorage, mimic a clipboard by letting the copy expire
+                    if (!component || !timestamp || (0, utils_1.isOlderThanXMins)(timestamp)) {
+                        ctx.actions.triggerSnackbarEvent({
+                            type: "warning",
+                            title: "Cannot paste component",
+                            content: "Please copy a component first",
+                        });
+                        return [2 /*return*/, false];
+                    }
+                    // every copy can be inserted once, a second paste would only add a
+                    // duplicate by accident
+                    if (localStorage.getItem(PASTED_KEY) === timestamp) {
+                        ctx.actions.triggerSnackbarEvent({
+                            type: "warning",
+                            title: "Component already pasted",
+                            content: "Copy the component again to insert it once more",
+                        });
+                        return [2 /*return*/, false];
+                    }
+                    // claimed before waiting, so a second paste while a plugin still asks
+                    // the user does not insert the component twice
+                    localStorage.setItem(PASTED_KEY, timestamp);
+                    _a.label = 1;
+                case 1:
+                    _a.trys.push([1, 3, , 4]);
+                    return [4 /*yield*/, ctx.actions.addComponentToComponentList(component)];
+                case 2:
+                    _a.sent();
+                    return [3 /*break*/, 4];
+                case 3:
+                    e_1 = _a.sent();
+                    localStorage.removeItem(PASTED_KEY);
+                    ctx.actions.triggerSnackbarEvent({
+                        type: "error",
+                        title: "Cannot paste component",
+                        content: "The component could not be inserted",
+                    });
+                    return [2 /*return*/, false];
+                case 4:
+                    ctx.actions.triggerSnackbarEvent({
+                        type: "info",
+                        title: "Component pasted",
+                        content: "The component was added to the component list",
+                    });
+                    return [2 /*return*/, true];
+            }
         });
-        return true;
-    };
+    }); };
     ctx.extendComponentButtonList({
         onClickFn: pasteComponent,
         btnLabel: "Insert Component",
@@ -121,26 +146,29 @@ exports.default = (0, fireside_utils_1.createPlugin)(function (ctx) {
                                     title: "Cannot paste component",
                                     content: "Please copy a component first",
                                 });
-                                return [3 /*break*/, 3];
+                                return [3 /*break*/, 4];
                             case 1:
-                                if (!!modalConfirmed) return [3 /*break*/, 3];
+                                if (!!modalConfirmed) return [3 /*break*/, 4];
                                 return [4 /*yield*/, ctx.actions.alert({
                                         title: "Insert whole story",
                                         description: "This will insert the whole story into the current story. This will overwrite the current story",
                                     })];
                             case 2:
                                 result = _a.sent();
-                                if (result === "OK") {
-                                    story = JSON.parse(localStorage.getItem("copy-storybook-story"));
-                                    ctx.actions.updateStory(story);
-                                    ctx.actions.triggerSnackbarEvent({
-                                        type: "info",
-                                        title: "Story inserted",
-                                        content: "The story was inserted and the current story was overriden",
-                                    });
-                                }
-                                _a.label = 3;
-                            case 3: return [2 /*return*/];
+                                if (!(result === "OK")) return [3 /*break*/, 4];
+                                story = JSON.parse(localStorage.getItem("copy-storybook-story"));
+                                // other plugins may still ask the user about the story
+                                return [4 /*yield*/, ctx.actions.insertStory(story)];
+                            case 3:
+                                // other plugins may still ask the user about the story
+                                _a.sent();
+                                ctx.actions.triggerSnackbarEvent({
+                                    type: "info",
+                                    title: "Story inserted",
+                                    content: "The story was inserted and the current story was overriden",
+                                });
+                                _a.label = 4;
+                            case 4: return [2 /*return*/];
                         }
                     });
                 }); };

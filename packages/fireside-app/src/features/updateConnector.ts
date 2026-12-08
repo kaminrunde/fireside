@@ -6,6 +6,7 @@ import * as grid from "modules/grid";
 import * as components from "modules/components";
 import * as settings from "modules/settings";
 import * as plugins from "modules/plugins";
+import getPluginContext from "features/getPluginContext";
 
 /**
  * When the user changes the story
@@ -94,6 +95,7 @@ addRule<
       const api: OnStoryUpdateAPI<any> = {
         story: story,
         prevStory: prevStory,
+        context: getPluginContext(),
         state: plugins.s.getState(state.plugins, cb.meta.key),
         setState: (pluginState: any) => {
           // write into the outgoing story without mutating the redux states

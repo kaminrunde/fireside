@@ -5,6 +5,9 @@ import { ExtendSettingsPage } from "./extendSettingsPage";
 import { CreateStaticComponent } from "./createStaticComponent";
 import { CreatePage } from "./createPage";
 import { OnStoryUpdate } from "./onStoryUpdate";
+import { OnComponentInsert } from "./onComponentInsert";
+import { OnComponentSave } from "./onComponentSave";
+import { OnStoryInsert } from "./onStoryInsert";
 import { ExtendComponentButtonList } from "./extendComponentButtonList";
 type PluginContext<State, Options> = {
     extendComponent: (config: ExtendComponent<State>) => void;
@@ -14,6 +17,9 @@ type PluginContext<State, Options> = {
     createPage: (config: CreatePage<State>) => void;
     createStaticComponent: (config: CreateStaticComponent<State>) => void;
     onStoryUpdate: (cb: OnStoryUpdate<State>) => void;
+    onComponentInsert: (cb: OnComponentInsert<State>) => void;
+    onComponentSave: (cb: OnComponentSave<State>) => void;
+    onStoryInsert: (cb: OnStoryInsert<State>) => void;
     options: Options;
     actions: t.PluginActions;
 };

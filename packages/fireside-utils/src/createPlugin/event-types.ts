@@ -103,6 +103,24 @@ export type OnStoryUpdateEvent = {
   payload: (api: any) => void;
 };
 
+export type OnComponentInsertEvent = {
+  type: "ON_COMPONENT_INSERT";
+  meta: { key: string };
+  payload: (api: any) => any;
+};
+
+export type OnComponentSaveEvent = {
+  type: "ON_COMPONENT_SAVE";
+  meta: { key: string };
+  payload: (api: any) => any;
+};
+
+export type OnStoryInsertEvent = {
+  type: "ON_STORY_INSERT";
+  meta: { key: string };
+  payload: (api: any) => any;
+};
+
 export type ExtendComponentButtonListEvent = {
   type: "EXTEND_COMPONENT_BUTTON_LIST";
   meta: { key: string };

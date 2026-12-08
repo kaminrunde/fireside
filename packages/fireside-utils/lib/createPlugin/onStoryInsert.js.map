@@ -1,0 +1,1 @@
+{"version":3,"file":"onStoryInsert.js","sourceRoot":"","sources":["../../src/createPlugin/onStoryInsert.ts"],"names":[],"mappings":";;AAaA,gCAWC;AAXD,SAAwB,aAAa,CACnC,MAA4B,EAC5B,OAAgB;IAEhB,OAAO;QACL;YACE,IAAI,EAAE,iBAAiB;YACvB,IAAI,EAAE,EAAE,GAAG,EAAE,OAAO,CAAC,GAAG,EAAE;YAC1B,OAAO,EAAE,MAAM;SAChB;KACF,CAAC;AACJ,CAAC"}

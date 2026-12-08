@@ -51,6 +51,9 @@ jobs:
           # no registry-url here: it would write a placeholder token into .npmrc;
           # Trusted Publishing authenticates via OIDC without any .npmrc entry
           node-version: 22
+          # the workflow installs nothing, and the automatic cache lookup runs
+          # the runner's yarn 1, which refuses the pinned "packageManager"
+          package-manager-cache: false
       # Trusted Publishing needs npm >= 11.5.1
       - run: npm install -g npm@latest
       - run: scripts/publish-packages.sh npm
@@ -67,6 +70,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # the workflow installs nothing, and the automatic cache lookup runs
+          # the runner's yarn 1, which refuses the pinned "packageManager"
+          package-manager-cache: false
           registry-url: https://npm.pkg.github.com
           scope: '@kaminrunde'
       - run: scripts/publish-packages.sh github

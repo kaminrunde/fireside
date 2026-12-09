@@ -50,7 +50,10 @@ export function getKnobs(
   contextStore[context.id] = context;
   forceReRender = rerender;
   const knobs = simpleKnobs.map((simpleKnob) => {
-    const id = `${context.kind}--${context.story}--${simpleKnob.prop}`;
+    // Storybook 11 no longer passes kind/story in the story context (only title/name).
+    // Otherwise the ID became "undefined--undefined--<prop>" for every story, and after
+    // switching stories the panel showed the fields and values of the previous story.
+    const id = `${context.id}--${simpleKnob.prop}`;
     if (knobStore[id]) return knobStore[id];
     else
       return (knobStore[id] = {
